@@ -1,0 +1,38 @@
+<% locals.title = 'Register' %>
+
+<section class="auth-section bg-light">
+  <div class="auth-container">
+    <div class="card auth-card">
+      <h2 class="center-text">Daftar Akun Baru</h2>
+      
+      <% if (locals.error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <form action="/auth/register" method="POST" class="auth-form">
+        <div class="form-group">
+          <input type="text" name="full_name" class="form-control" placeholder="Nama Lengkap" required>
+        </div>
+        <div class="form-group">
+          <input type="email" name="email" class="form-control" placeholder="Email" required>
+        </div>
+        <div class="form-group">
+          <input type="password" name="password" class="form-control" placeholder="Password (minimal 8 karakter)" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+      </form>
+      
+      <div class="auth-divider">
+        <span>atau</span>
+      </div>
+      
+      <a href="/auth/google" class="btn btn-outline btn-block btn-google">
+        🌐 Daftar dengan Google
+      </a>
+      
+      <p class="auth-links center-text mt-4">
+        Sudah punya akun? <a href="/login">Login di sini</a>
+      </p>
+    </div>
+  </div>
+</section>

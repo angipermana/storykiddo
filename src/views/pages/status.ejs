@@ -1,0 +1,183 @@
+<%- contentFor('styles') %>
+<style>
+  .status-container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .status-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+  .status-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #333;
+  }
+  .status-desc {
+    color: #666;
+    margin-bottom: 30px;
+  }
+  .btn-dashboard {
+    display: inline-block;
+    padding: 12px 30px;
+    background: var(--primary, #4A90E2);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.3s;
+    margin: 5px;
+  }
+  .btn-dashboard:hover {
+    opacity: 0.9;
+    color: white;
+  }
+  
+  /* Progress Bar */
+  .progress-wrapper {
+    width: 100%;
+    background-color: #f0f0f0;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 20px;
+    background-color: var(--primary, #4A90E2);
+    width: 0%;
+    transition: width 0.5s ease-in-out;
+    border-radius: 10px;
+    position: relative;
+  }
+  .progress-bar.animated::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(
+      45deg, 
+      rgba(255,255,255,0.2) 25%, 
+      transparent 25%, 
+      transparent 50%, 
+      rgba(255,255,255,0.2) 50%, 
+      rgba(255,255,255,0.2) 75%, 
+      transparent 75%, 
+      transparent
+    );
+    background-size: 40px 40px;
+    animation: moveStripes 2s linear infinite;
+  }
+  @keyframes moveStripes {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 0; }
+  }
+</style>
+
+<%- contentFor('body') %>
+
+<div class="status-container" id="statusContainer">
+  <div class="status-icon" id="statusIcon">⏳</div>
+  <div class="status-title" id="statusTitle">Menunggu...</div>
+  <div class="status-desc" id="statusDesc">Mempersiapkan data Anda.</div>
+  
+  <div class="progress-wrapper">
+    <div class="progress-bar animated" id="progressBar"></div>
+  </div>
+
+  <div id="actionButtons">
+    <!-- Buttons will be injected here -->
+  </div>
+</div>
+
+<script>
+  const orderId = "<%= order.id %>";
+  
+  function updateUI(status, pdfUrl) {
+    const iconEl = document.getElementById('statusIcon');
+    const titleEl = document.getElementById('statusTitle');
+    const descEl = document.getElementById('statusDesc');
+    const barEl = document.getElementById('progressBar');
+    const actionEl = document.getElementById('actionButtons');
+    
+    let progress = 0;
+    
+    if (status === 'pending_payment') {
+      iconEl.textContent = '⏳';
+      titleEl.textContent = 'Menunggu Pembayaran';
+      descEl.textContent = 'Silakan selesaikan pembayaran Anda terlebih dahulu.';
+      progress = 10;
+      actionEl.innerHTML = `<a href="/checkout/${orderId}" class="btn-dashboard">Lanjut Bayar</a>`;
+    } 
+    else if (status === 'paid' || status === 'queued') {
+      iconEl.textContent = '📝';
+      titleEl.textContent = 'Antrian Diproses';
+      descEl.textContent = 'Sistem sedang bersiap memproses gambar Anda.';
+      progress = 30;
+      actionEl.innerHTML = `<a href="/dashboard" class="btn-dashboard">Ke Dashboard</a>`;
+    }
+    else if (status === 'processing') {
+      iconEl.textContent = '🤖';
+      titleEl.textContent = 'Diproses AI';
+      descEl.textContent = 'AI sedang merancang ilustrasi buku ajaib Anda... (Ini butuh beberapa menit)';
+      progress = 60;
+      actionEl.innerHTML = `<a href="/dashboard" class="btn-dashboard">Ke Dashboard</a>`;
+    }
+    else if (status === 'generating_pdf') {
+      iconEl.textContent = '📖';
+      titleEl.textContent = 'Membuat PDF';
+      descEl.textContent = 'Menggabungkan cerita dan gambar ke dalam buku...';
+      progress = 85;
+      actionEl.innerHTML = `<a href="/dashboard" class="btn-dashboard">Ke Dashboard</a>`;
+    }
+    else if (status === 'completed') {
+      iconEl.textContent = '🎉';
+      titleEl.textContent = 'Selesai!';
+      descEl.textContent = 'Hore! Buku cerita sudah siap dibaca.';
+      progress = 100;
+      barEl.classList.remove('animated'); // Stop animation
+      barEl.style.backgroundColor = '#10b981'; // Success color
+      actionEl.innerHTML = `
+        <a href="${pdfUrl || '#'}" target="_blank" class="btn-dashboard" style="background-color: #10b981;">Download Buku</a>
+        <a href="/dashboard" class="btn-dashboard">Dashboard</a>
+      `;
+    }
+    else if (status === 'failed') {
+      iconEl.textContent = '❌';
+      titleEl.textContent = 'Pemrosesan Gagal';
+      descEl.textContent = 'Maaf, terjadi kesalahan saat memproses buku cerita. Hubungi admin.';
+      progress = 100;
+      barEl.classList.remove('animated');
+      barEl.style.backgroundColor = '#ef4444'; // Error color
+      actionEl.innerHTML = `<a href="/dashboard" class="btn-dashboard">Ke Dashboard</a>`;
+    }
+    
+    barEl.style.width = progress + '%';
+  }
+
+  // Initial update
+  updateUI('<%= order.status %>', '<%= order.pdf_url || "" %>');
+
+  // Polling mechanism
+  const pollInterval = setInterval(async () => {
+    try {
+      const response = await fetch('/api/orders/' + orderId);
+      if (response.ok) {
+        const data = await response.json();
+        const currentStatus = data.order.status;
+        
+        updateUI(currentStatus, data.order.pdf_url);
+        
+        if (currentStatus === 'completed' || currentStatus === 'failed') {
+          clearInterval(pollInterval);
+        }
+      }
+    } catch (e) {
+      console.error('Polling error', e);
+    }
+  }, 5000);
+</script>

@@ -1,0 +1,35 @@
+<% locals.title = 'Login' %>
+
+<section class="auth-section bg-light">
+  <div class="auth-container">
+    <div class="card auth-card">
+      <h2 class="center-text">Login Akun</h2>
+      
+      <% if (locals.error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <form action="/auth/login" method="POST" class="auth-form">
+        <div class="form-group">
+          <input type="email" name="email" class="form-control" placeholder="Email" required>
+        </div>
+        <div class="form-group">
+          <input type="password" name="password" class="form-control" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+      
+      <div class="auth-divider">
+        <span>atau</span>
+      </div>
+      
+      <a href="/auth/google" class="btn btn-outline btn-block btn-google">
+        🌐 Masuk dengan Google
+      </a>
+      
+      <p class="auth-links center-text mt-4">
+        Belum punya akun? <a href="/register">Daftar di sini</a>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,372 @@
+<% locals.title = 'Review & Konfirmasi' %>
+
+<section class="section bg-light py-5">
+  <div class="container" style="max-width: 800px;">
+    
+    <!-- Step Indicator -->
+    <div class="step-indicator mb-5">
+      <div class="step completed">
+        <div class="step-circle">✓</div>
+        <span>Foto</span>
+      </div>
+      <div class="step-line completed"></div>
+      <div class="step completed">
+        <div class="step-circle">✓</div>
+        <span>Tema</span>
+      </div>
+      <div class="step-line completed"></div>
+      <div class="step active">
+        <div class="step-circle">3</div>
+        <span>Review</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">4</div>
+        <span>Selesai</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="text-center mb-4">
+      <h2>Review & Konfirmasi 📝</h2>
+      <p class="text-muted">Pastikan foto dan tema sudah sesuai sebelum diproses</p>
+    </div>
+
+    <div class="card p-4 shadow-sm border-0 mb-4" style="border-radius: 16px;">
+      <h5 class="mb-3 border-bottom pb-2">1. Foto Si Kecil</h5>
+      <div class="preview-grid mb-4">
+        <% if (photos && photos.length > 0) { %>
+          <% photos.forEach(photo => { %>
+            <div class="preview-card">
+              <% if (photo.signedUrl) { %>
+                <img src="<%= photo.signedUrl %>" class="preview-image" alt="Foto Anak">
+              <% } else { %>
+                <div class="preview-image d-flex justify-content-center align-items-center bg-light text-muted">
+                  Foto tidak tersedia
+                </div>
+              <% } %>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="text-muted small">Belum ada foto yang diunggah.</p>
+        <% } %>
+      </div>
+
+      <h5 class="mb-3 border-bottom pb-2">2. Tema Terpilih</h5>
+      <div class="theme-summary-card d-flex align-items-center mb-4 p-3 rounded" style="background-color: rgba(var(--theme-color-rgb, 59, 130, 246), 0.05); border: 1px solid var(--theme-color, #3b82f6);">
+        <div class="theme-icon mr-3" style="font-size: 2.5rem;"><%= theme ? theme.icon : '🎨' %></div>
+        <div>
+          <h5 class="mb-1 d-flex align-items-center">
+            <%= theme ? theme.name : 'Tema Tidak Diketahui' %>
+            <% if (theme && !theme.isPremium) { %>
+              <span class="badge badge-success ml-2">GRATIS</span>
+            <% } else { %>
+              <span class="badge badge-warning ml-2">PREMIUM</span>
+            <% } %>
+          </h5>
+          <p class="text-muted small mb-0"><%= theme ? theme.description : '' %></p>
+        </div>
+      </div>
+
+      <h5 class="mb-3 border-bottom pb-2">3. Profil Karakter</h5>
+      <form id="reviewForm" class="review-form">
+        <input type="hidden" name="orderId" id="orderId" value="<%= order.id %>">
+        
+        <!-- Error Alert -->
+        <div id="reviewAlert" class="alert alert-error" style="display: none;"></div>
+
+        <div class="form-group mb-3">
+          <label for="childName">Nama Anak <span class="text-danger">*</span></label>
+          <input type="text" id="childName" name="childName" class="form-control" placeholder="Contoh: Budi, Aisyah" required value="<%= order.child_name || '' %>">
+        </div>
+
+        <div class="form-group mb-4">
+          <label>Jenis Kelamin <span class="text-danger">*</span></label>
+          <div class="d-flex gap-3 mt-2">
+            <label class="radio-card flex-1 text-center p-3 border rounded cursor-pointer <%= order.child_gender === 'male' ? 'selected' : '' %>">
+              <input type="radio" name="childGender" value="male" class="d-none" required <%= order.child_gender === 'male' ? 'checked' : '' %>>
+              <div class="font-size-lg mb-1">👦</div>
+              <strong>Laki-laki</strong>
+            </label>
+            <label class="radio-card flex-1 text-center p-3 border rounded cursor-pointer <%= order.child_gender === 'female' ? 'selected' : '' %>">
+              <input type="radio" name="childGender" value="female" class="d-none" required <%= order.child_gender === 'female' ? 'checked' : '' %>>
+              <div class="font-size-lg mb-1">👧</div>
+              <strong>Perempuan</strong>
+            </label>
+          </div>
+        </div>
+
+        <div class="summary-box bg-light p-4 rounded mb-4">
+          <h5 class="mb-3">Ringkasan Pembayaran</h5>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Tema: <%= theme ? theme.name : '-' %></span>
+            <span><%= (theme && theme.isPremium) ? 'Premium' : 'Gratis' %></span>
+          </div>
+          <% if (isEligibleForFree) { %>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Promo Buku Gratis Pertama</span>
+              <span class="text-success">- Rp 35.000</span>
+            </div>
+          <% } %>
+          <hr>
+          <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Total:</h4>
+            <h3 class="mb-0 text-primary">
+              <% if (isEligibleForFree) { %>
+                GRATIS
+              <% } else { %>
+                Rp <%= finalPrice.toLocaleString('id-ID') %>
+              <% } %>
+            </h3>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+          <a href="/create/theme?orderId=<%= order.id %>" class="btn btn-outline">← Kembali</a>
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-large">
+            <% if (isEligibleForFree) { %>
+              Buat Buku Sekarang &rarr;
+            <% } else { %>
+              Lanjut ke Pembayaran &rarr;
+            <% } %>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Additional CSS for Review Page -->
+<style>
+  .py-5 { padding-top: 3rem; padding-bottom: 3rem; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-2 { margin-bottom: 0.5rem; }
+  .mb-3 { margin-bottom: 1rem; }
+  .mb-4 { margin-bottom: 1.5rem; }
+  .mb-5 { margin-bottom: 3rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mr-3 { margin-right: 1rem; }
+  .ml-2 { margin-left: 0.5rem; }
+  .pt-3 { padding-top: 1rem; }
+  .pb-2 { padding-bottom: 0.5rem; }
+  .text-center { text-align: center; }
+  .text-muted { color: #6b7280; }
+  .text-danger { color: #ef4444; }
+  .text-success { color: #10b981; }
+  .text-primary { color: var(--primary-color, #3b82f6); }
+  .border-top { border-top: 1px solid #e5e7eb; }
+  .border-bottom { border-bottom: 1px solid #e5e7eb; }
+  .border { border: 1px solid #e5e7eb; }
+  .d-flex { display: flex; }
+  .d-none { display: none; }
+  .justify-content-between { justify-content: space-between; }
+  .justify-content-center { justify-content: center; }
+  .align-items-center { align-items: center; }
+  .flex-1 { flex: 1; }
+  .gap-3 { gap: 1rem; }
+  .rounded { border-radius: 8px; }
+  .bg-light { background-color: #f9fafb; }
+  .small { font-size: 0.875rem; }
+  .font-size-lg { font-size: 2rem; }
+  .cursor-pointer { cursor: pointer; }
+  
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #9ca3af;
+  }
+  .step.active {
+    color: var(--primary-color);
+    font-weight: bold;
+  }
+  .step.completed {
+    color: #10b981;
+    font-weight: bold;
+  }
+  .step-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background-color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #6b7280;
+  }
+  .step.active .step-circle {
+    background-color: var(--primary-color);
+    color: white;
+  }
+  .step.completed .step-circle {
+    background-color: #10b981;
+    color: white;
+  }
+  .step-line {
+    flex: 1;
+    height: 2px;
+    background-color: #e5e7eb;
+    margin: 0 15px;
+    transform: translateY(-12px);
+  }
+  .step-line.completed {
+    background-color: #10b981;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+  }
+  .preview-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background: white;
+  }
+  .preview-image {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+  .badge-success {
+    background-color: #d1fae5;
+    color: #065f46;
+  }
+  .badge-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .radio-card {
+    transition: all 0.2s;
+    background-color: white;
+  }
+  .radio-card:hover {
+    border-color: var(--primary-color);
+    background-color: #f0f9ff;
+  }
+  .radio-card.selected {
+    border-color: var(--primary-color);
+    background-color: #eff6ff;
+    box-shadow: 0 0 0 1px var(--primary-color);
+  }
+
+  .summary-box hr {
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 600px) {
+    .preview-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .step span {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const radioCards = document.querySelectorAll('.radio-card');
+  const reviewForm = document.getElementById('reviewForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const reviewAlert = document.getElementById('reviewAlert');
+
+  // Handle radio selection UI
+  radioCards.forEach(card => {
+    card.addEventListener('click', () => {
+      // Remove selected class from all
+      radioCards.forEach(c => c.classList.remove('selected'));
+      // Add selected class to the clicked one
+      card.classList.add('selected');
+    });
+  });
+
+  function showError(msg) {
+    reviewAlert.textContent = msg;
+    reviewAlert.style.display = 'block';
+  }
+
+  // Handle form submission
+  reviewForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const childName = document.getElementById('childName').value.trim();
+    const genderInput = document.querySelector('input[name="childGender"]:checked');
+    
+    if (!childName) {
+      showError('Harap masukkan nama anak.');
+      return;
+    }
+    if (!genderInput) {
+      showError('Harap pilih jenis kelamin anak.');
+      return;
+    }
+
+    const originalBtnText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'Memproses... ⏳';
+    reviewAlert.style.display = 'none';
+
+    try {
+      const response = await fetch('/create/review', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          orderId: document.getElementById('orderId').value,
+          childName: childName,
+          childGender: genderInput.value
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
+        window.location.href = result.redirectUrl;
+      } else {
+        throw new Error(result.message || 'Gagal memproses data.');
+      }
+    } catch (error) {
+      showError(error.message);
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnText;
+    }
+  });
+});
+</script>

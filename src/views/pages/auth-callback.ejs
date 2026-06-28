@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Memproses Login...</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f4f4f5; margin: 0; }
+    .loader { border: 4px solid #f3f3f3; border-top: 4px solid #6366f1; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="loader" style="margin: 0 auto;"></div>
+    <p style="margin-top: 20px; text-align: center;">Tunggu sebentar...</p>
+  </div>
+
+  <script>
+    window.onload = function() {
+      const hash = window.location.hash.substring(1);
+      const params = new URLSearchParams(hash);
+      const access_token = params.get('access_token');
+      const refresh_token = params.get('refresh_token');
+
+      if (access_token && refresh_token) {
+        fetch('/auth/callback/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token, refresh_token })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            window.location.href = data.redirect;
+          } else {
+            window.location.href = '/login?error=Session_Failed';
+          }
+        })
+        .catch(() => {
+          window.location.href = '/login?error=Network_Error';
+        });
+      } else {
+        window.location.href = '/login?error=No_Tokens';
+      }
+    };
+  </script>
+</body>
+</html>

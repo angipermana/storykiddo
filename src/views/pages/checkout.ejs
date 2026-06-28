@@ -1,0 +1,126 @@
+<%- contentFor('styles') %>
+<style>
+  .checkout-container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+  }
+  .summary-item:last-child {
+    border-bottom: none;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .btn-pay {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary, #4A90E2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .btn-pay:hover {
+    opacity: 0.9;
+  }
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+</style>
+
+<%- contentFor('body') %>
+
+<div class="checkout-container">
+  <h2 class="text-center mb-4">Ringkasan Pembayaran</h2>
+  
+  <div class="summary-item">
+    <span>Nama Anak:</span>
+    <span><%= order.child_name || '-' %></span>
+  </div>
+  
+  <div class="summary-item">
+    <span>Tema Terpilih:</span>
+    <span><%= themeName %></span>
+  </div>
+  
+  <div class="summary-item">
+    <span>Total Tagihan:</span>
+    <span class="text-primary">Rp 35.000</span>
+  </div>
+  
+  <button id="pay-button" class="btn-pay mt-4">Bayar Sekarang</button>
+</div>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Memproses...</span>
+  </div>
+</div>
+
+<!-- Load Midtrans Snap JS -->
+<script src="<%- isProduction ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' %>" data-client-key="<%= clientKey %>"></script>
+
+<script>
+  const payButton = document.getElementById('pay-button');
+  const loading = document.getElementById('loading');
+
+  payButton.addEventListener('click', async function () {
+    try {
+      loading.style.display = 'flex';
+      
+      const response = await fetch('/api/payments/initiate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          orderId: '<%= order.id %>'
+        })
+      });
+      
+      const data = await response.json();
+      loading.style.display = 'none';
+      
+      if (data.success && data.snapToken) {
+        window.snap.pay(data.snapToken, {
+          onSuccess: function(result){
+            window.location.href = `/orders/<%= order.id %>/status`;
+          },
+          onPending: function(result){
+            window.location.href = `/orders/<%= order.id %>/status`;
+          },
+          onError: function(result){
+            alert("Pembayaran gagal!");
+          },
+          onClose: function(){
+            console.log('User closed the popup without finishing the payment');
+          }
+        });
+      } else {
+        alert(data.message || 'Gagal memulai pembayaran.');
+      }
+    } catch (error) {
+      console.error(error);
+      loading.style.display = 'none';
+      alert('Terjadi kesalahan pada sistem.');
+    }
+  });
+</script>

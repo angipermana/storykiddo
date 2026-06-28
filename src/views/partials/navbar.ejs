@@ -1,0 +1,24 @@
+<nav class="navbar" id="navbar">
+  <div class="container navbar-content">
+    <a href="/" class="logo">
+      📖 StoryKiddo
+    </a>
+    
+    <div class="nav-links" id="navLinks">
+      <% if (locals.user) { %>
+        <span class="nav-greeting">Halo, <%= locals.user.full_name %>!</span>
+        <a href="/dashboard" class="btn btn-outline">Dashboard</a>
+        <a href="/auth/logout" class="btn btn-primary">Keluar</a>
+      <% } else { %>
+        <a href="/login" class="btn btn-outline">Masuk</a>
+        <a href="/register" class="btn btn-primary">Mulai Gratis</a>
+      <% } %>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
