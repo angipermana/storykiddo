@@ -3,3 +3,11 @@ node_modules/
 dist/
 build/
 .DS_Store
+server.log
+
+# Helper & debug scripts
+check_*.js
+delete_jobs.js
+download_img.js
+reset_jobs.js
+test_db.js

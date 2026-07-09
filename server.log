@@ -1,4 +1,0 @@
-◇ injected env (10) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-◇ injected env (0) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
-Server is running on port 3000
-URL to test: http://localhost:3000/login

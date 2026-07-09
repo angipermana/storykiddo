@@ -53,8 +53,68 @@ app.use('/', paymentRoutes);
 app.use('/webhooks', webhookRoutes);
 
 // Protected Dashboard
-app.get('/dashboard', requireAuth, (req, res) => {
-  res.render('pages/dashboard', { user: req.user });
+const { supabaseAdmin } = require('./services/supabaseService');
+const themesList = require('./utils/themes');
+const storiesList = require('./utils/stories');
+
+app.get('/dashboard', requireAuth, async (req, res) => {
+  try {
+    // Fetch user orders without foreign key join to avoid PGRST200
+    const { data: orders, error: ordersError } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .eq('user_id', req.user.id)
+      .order('created_at', { ascending: false });
+
+    if (ordersError) throw ordersError;
+
+    // Map themes to orders manually
+    const enrichedOrders = (orders || []).map(order => {
+      const matchedTheme = themesList.find(t => t.id === order.theme_id);
+      return {
+        ...order,
+        themes: matchedTheme || null
+      };
+    });
+
+    res.render('pages/dashboard', { user: req.user, orders: enrichedOrders, themes: themesList });
+  } catch (err) {
+    console.error('Error fetching dashboard data:', err);
+    res.render('pages/dashboard', { user: req.user, orders: [], themes: themesList });
+  }
+});
+
+// Katalog Cerita
+app.get('/cerita', requireAuth, (req, res) => {
+  const selectedCategory = req.query.kategori;
+  const page = parseInt(req.query.page) || 1;
+  const limit = 12; // 12 item per halaman agar pas dengan grid 4 kolom
+
+  let filteredStories = storiesList;
+  let categoryName = null;
+
+  if (selectedCategory) {
+    filteredStories = storiesList.filter(s => s.categoryId === selectedCategory);
+    const theme = themesList.find(t => t.id === selectedCategory);
+    if (theme) categoryName = theme.name;
+  }
+
+  const totalStories = filteredStories.length;
+  const totalPages = Math.ceil(totalStories / limit);
+  const startIndex = (page - 1) * limit;
+  const endIndex = page * limit;
+  const paginatedStories = filteredStories.slice(startIndex, endIndex);
+
+  res.render('pages/stories', {
+    user: req.user,
+    stories: paginatedStories,
+    themes: themesList,
+    selectedCategory,
+    categoryName,
+    currentPage: page,
+    totalPages,
+    totalStories
+  });
 });
 
 // Root redirect (Landing Page)
@@ -79,7 +139,7 @@ const { startCronWorker } = require('./jobs/cronWorker');
     const { startNgrok } = require('./utils/ngrok');
     await startNgrok();
   }
-  startCronWorker();
+  startCronWorker(); // CRON JOB DIAKTIFKAN KEMBALI
 })();
 
 module.exports = app;

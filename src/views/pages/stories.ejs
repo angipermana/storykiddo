@@ -1,0 +1,119 @@
+<% locals.title = 'Eksplorasi Cerita' %>
+<section class="section bg-light" style="min-height: calc(100vh - 150px); padding-top: 2rem; padding-bottom: 2rem;">
+  <div class="container">
+    
+    <div style="margin-bottom: 2rem;">
+      <a href="/dashboard" style="text-decoration: none; color: #6b7280; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+        ← Kembali ke Dashboard
+      </a>
+    </div>
+
+    <div style="margin-bottom: 3rem; text-align: center;">
+      <h2 style="color: #4f46e5; font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">
+        Katalog Cerita <%= categoryName ? `- Tema ${categoryName}` : '' %>
+      </h2>
+      <p style="color: #6b7280; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+        Pilih dari koleksi <%= totalStories %> cerita seru kami. Setiap cerita dirancang khusus untuk memacu imajinasi dengan 10 halaman penuh warna!
+      </p>
+    </div>
+
+    <!-- Filter Categories -->
+    <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap;">
+      <a href="/cerita" style="padding: 8px 20px; border-radius: 20px; font-weight: 600; text-decoration: none; <%= !selectedCategory ? 'background: #4f46e5; color: white;' : 'background: white; color: #4f46e5; border: 1px solid #4f46e5;' %>">Semua Cerita</a>
+      <% themes.forEach(theme => { %>
+        <a href="/cerita?kategori=<%= theme.id %>" style="padding: 8px 20px; border-radius: 20px; font-weight: 600; text-decoration: none; <%= selectedCategory === theme.id ? `background: ${theme.color}; color: white; border: 1px solid ${theme.color};` : `background: white; color: ${theme.color}; border: 1px solid ${theme.color};` %>">
+          <%= theme.icon %> <%= theme.name %>
+        </a>
+      <% }) %>
+    </div>
+
+    <% if (stories && stories.length > 0) { %>
+      <div class="stories-grid">
+        <% stories.forEach(story => { %>
+          <div class="card story-card" style="border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; height: 100%; padding: 0; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0,0,0,0.05); background: white;">
+            <div style="position: relative;">
+              <img src="<%= story.cover_image_url %>" alt="<%= story.title %>" style="width: 100%; height: 220px; object-fit: cover;">
+              <div style="position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.7); color: white; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">
+                <%= story.pages %> Halaman
+              </div>
+            </div>
+            
+            <div style="padding: 20px; display: flex; flex-direction: column; flex-grow: 1;">
+              <h5 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; color: #1f2937;"><%= story.title %></h5>
+              
+              <!-- Badge Kategori -->
+              <% const themeData = themes.find(t => t.id === story.categoryId); %>
+              <% if (themeData) { %>
+                <span style="display: inline-block; background: <%= themeData.color %>20; color: <%= themeData.color %>; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; margin-bottom: 12px; width: fit-content;">
+                  <%= themeData.icon %> <%= themeData.name %>
+                </span>
+              <% } %>
+              
+              <p style="color: #6b7280; font-size: 0.95rem; line-height: 1.5; flex-grow: 1; margin-bottom: 20px;"><%= story.description %></p>
+              
+              <a href="/create/upload?story_id=<%= story.id %>" style="display: block; width: 100%; text-align: center; padding: 12px 0; background: #10b981; color: white; border-radius: 8px; font-weight: 700; text-decoration: none; transition: background 0.2s;">
+                Pilih Cerita Ini
+              </a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 3rem;">
+          <% if (currentPage > 1) { %>
+            <a href="/cerita?<%= selectedCategory ? `kategori=${selectedCategory}&` : '' %>page=<%= currentPage - 1 %>" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; color: #4f46e5; text-decoration: none; font-weight: 600;">&laquo; Prev</a>
+          <% } %>
+          
+          <% for(let i = 1; i <= totalPages; i++) { %>
+            <a href="/cerita?<%= selectedCategory ? `kategori=${selectedCategory}&` : '' %>page=<%= i %>" style="padding: 8px 16px; border: 1px solid <%= i === currentPage ? '#4f46e5' : '#e5e7eb' %>; border-radius: 8px; background: <%= i === currentPage ? '#4f46e5' : 'white' %>; color: <%= i === currentPage ? 'white' : '#4f46e5' %>; text-decoration: none; font-weight: 600;"><%= i %></a>
+          <% } %>
+
+          <% if (currentPage < totalPages) { %>
+            <a href="/cerita?<%= selectedCategory ? `kategori=${selectedCategory}&` : '' %>page=<%= currentPage + 1 %>" style="padding: 8px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; color: #4f46e5; text-decoration: none; font-weight: 600;">Next &raquo;</a>
+          <% } %>
+        </div>
+      <% } %>
+
+    <% } else { %>
+      <div class="alert alert-info border-0 shadow-sm text-center p-4" style="border-radius: 20px; background-color: #eff6ff; color: #1e3a8a;">
+        <span class="fs-1 d-block mb-2">📚</span>
+        <h5 class="fw-bold">Belum ada cerita di kategori ini</h5>
+        <p class="mb-0">Cerita untuk kategori ini sedang disiapkan.</p>
+      </div>
+    <% } %>
+
+  </div>
+</section>
+
+<style>
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+  }
+  .story-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 20px rgba(0,0,0,0.1) !important;
+  }
+  .story-card a:hover {
+    background: #059669 !important;
+  }
+  
+  @media (max-width: 1024px) {
+    .stories-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (max-width: 768px) {
+    .stories-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .stories-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

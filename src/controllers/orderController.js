@@ -312,24 +312,30 @@ exports.submitReview = async (req, res) => {
       });
 
     } else {
-      // PROSES SEBAGAI BERBAYAR (PENDING PAYMENT)
+      // PROSES SEBAGAI BERBAYAR (PENDING PAYMENT) - BYPASSED FOR DEVELOPMENT
       const { error: updateOrderError } = await supabaseAdmin
         .from('orders')
         .update({
           child_name: childName,
           child_gender: childGender,
           is_free: false,
-          status: 'pending_payment',
+          status: 'paid', // Bypassed: Langsung dianggap lunas
           amount_idr: 35000
         })
         .eq('id', orderId);
 
       if (updateOrderError) throw updateOrderError;
 
+      // BYPASS: Masukkan langsung ke job_queue agar langsung diproses
+      await supabaseAdmin.from('job_queue').insert([{
+        order_id: orderId,
+        status: 'pending'
+      }]);
+
       return res.json({ 
         success: true, 
         isFree: false,
-        redirectUrl: `/checkout/${orderId}` 
+        redirectUrl: `/orders/${orderId}/status` 
       });
     }
 

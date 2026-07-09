@@ -2,15 +2,15 @@
 <section class="hero section">
   <div class="container hero-content">
     <div class="hero-text">
-      <h1>Jadikan Foto Anak Kamu Jadi Buku Cerita Ajaib!</h1>
-      <p>Upload foto si kecil, pilih tema cerita, dan dalam hitungan menit — mereka jadi tokoh utama di buku cerita bergambarnya sendiri.</p>
+      <h1 class="gradient-text">Jadikan Foto Anak Kamu Jadi Buku Cerita Ajaib!</h1>
+      <p class="hero-subtitle">Upload foto si kecil, pilih tema cerita yang disukai, dan dalam hitungan menit — mereka jadi tokoh utama di buku cerita bergambarnya sendiri. Ciptakan momen magis penuh hikmah untuk menanamkan akhlak dan kebaikan sejak dini.</p>
       <div class="hero-cta">
-        <a href="/register" class="btn btn-primary btn-large">Coba Gratis Sekarang</a>
-        <a href="#cara-kerja" class="btn btn-outline btn-large">Lihat Contoh Buku</a>
+        <a href="/register" class="btn btn-primary btn-large glow-effect">Mulai Petualangan</a>
+        <a href="#cara-kerja" class="btn btn-outline btn-large">Cara Kerjanya</a>
       </div>
     </div>
-    <div class="hero-image">
-      <img src="https://placehold.co/600x400/6366f1/ffffff?text=Preview+Buku" alt="Preview Buku Cerita">
+    <div class="hero-image floating-animation">
+      <img src="/images/hero.png" alt="Ilustrasi Buku Cerita Ajaib" class="premium-shadow">
     </div>
   </div>
 </section>
@@ -18,22 +18,48 @@
 <!-- Section 2: Cara Kerja -->
 <section id="cara-kerja" class="section bg-light">
   <div class="container center-text">
-    <h2>Semudah 1-2-3</h2>
+    <h2 class="section-title">Semudah 1-2-3</h2>
+    <p class="section-subtitle">Buat buku cerita personalisasi anak Anda hanya dengan tiga langkah mudah.</p>
+    <div class="steps-grid">
+      <div class="step-card card glass-card">
+        <div class="step-icon step-1">📸</div>
+        <h3>1. Upload Foto</h3>
+        <p>Unggah 2-3 foto wajah si kecil yang jelas dan terang dari berbagai sudut.</p>
+      </div>
+      <div class="step-card card glass-card">
+        <div class="step-icon step-2">📖</div>
+        <h3>2. Pilih Cerita</h3>
+        <p>Pilih dari puluhan cerita seru dalam 4 kategori eksklusif untuk anak.</p>
+      </div>
+      <div class="step-card card glass-card">
+        <div class="step-icon step-3">✨</div>
+        <h3>3. Terima Bukunya</h3>
+        <p>Buku PDF personal siap didownload dan dibaca dalam hitungan menit!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2.5: Nilai Edukasi -->
+<section class="section">
+  <div class="container center-text">
+    <h2 class="section-title">Lebih dari Sekadar Cerita</h2>
+    <p class="section-subtitle">Dirancang khusus untuk membantu orang tua Muslim menanamkan nilai-nilai kebaikan pada masa emas anak (usia 4-10 tahun).</p>
     <div class="steps-grid">
       <div class="step-card card">
-        <div class="step-icon">📸</div>
-        <h3>Upload Foto</h3>
-        <p>Upload 2-3 foto wajah si kecil yang jelas dari berbagai sudut.</p>
+        <div class="step-icon">🌱</div>
+        <h3>Akhlak & Adab Islami</h3>
+        <p>Setiap cerita menyelipkan pesan moral yang kuat, mengajarkan kedisiplinan, kejujuran, dan adab keseharian.</p>
       </div>
       <div class="step-card card">
-        <div class="step-icon">📖</div>
-        <h3>Pilih Cerita</h3>
-        <p>Pilih dari berbagai tema cerita seru yang disesuaikan dengan minat anak.</p>
+        <div class="step-icon">🔠</div>
+        <h3>Bilingual & Edukatif</h3>
+        <p>Sarana yang menyenangkan untuk mulai mengenalkan kosakata bahasa asing, seperti bahasa Inggris, sejak dini.</p>
       </div>
       <div class="step-card card">
-        <div class="step-icon">✨</div>
-        <h3>Terima Bukunya</h3>
-        <p>Download PDF buku cerita personal dalam hitungan menit saja!</p>
+        <div class="step-icon">🧠</div>
+        <h3>Kenangan Membekas</h3>
+        <p>Karena si kecil yang jadi tokoh utamanya, teladan baik di dalam cerita akan terus diingat dan membekas hingga ia dewasa.</p>
       </div>
     </div>
   </div>
@@ -42,30 +68,51 @@
 <!-- Section 3: Tema Cerita -->
 <section id="tema" class="section">
   <div class="container center-text">
-    <h2>Pilihan Tema Cerita</h2>
-    <div class="themes-grid">
+    <h2 class="section-title">Eksplorasi Tema Cerita</h2>
+    <p class="section-subtitle">Pilih dunia mana yang ingin dijelajahi oleh si kecil hari ini.</p>
+    <div class="themes-grid premium-grid">
       <div class="theme-card card">
-        <img src="https://placehold.co/400x300/e0e7ff/6366f1?text=Hutan+Ajaib" alt="Tema Hutan Ajaib">
+        <div class="theme-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=80&w=400&h=300" alt="Tema Petualangan">
+          <div class="theme-overlay"></div>
+        </div>
         <div class="theme-content">
-          <span class="badge badge-free">GRATIS</span>
-          <h3>Petualangan di Hutan Ajaib</h3>
-          <a href="/register" class="btn btn-primary btn-block">Pilih Tema</a>
+          <h3>Petualangan</h3>
+          <p>Jelajahi dunia baru penuh kejutan dan pelajari arti keberanian.</p>
+          <a href="/cerita?kategori=petualangan" class="btn btn-primary btn-block">Lihat Cerita</a>
         </div>
       </div>
       <div class="theme-card card">
-        <img src="https://placehold.co/400x300/fef3c7/f59e0b?text=Bajak+Laut" alt="Tema Bajak Laut">
+        <div class="theme-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1608889175123-8ee362201f81?auto=format&fit=crop&q=80&w=400&h=300" alt="Tema Pahlawan">
+          <div class="theme-overlay"></div>
+        </div>
         <div class="theme-content">
-          <span class="badge badge-premium">Rp 35.000</span>
-          <h3>Bajak Laut Kecil yang Berani</h3>
-          <a href="/register" class="btn btn-primary btn-block">Pilih Tema</a>
+          <h3>Pahlawan</h3>
+          <p>Jadilah pahlawan kebaikan dan pelajari arti tolong-menolong.</p>
+          <a href="/cerita?kategori=pahlawan" class="btn btn-primary btn-block">Lihat Cerita</a>
         </div>
       </div>
       <div class="theme-card card">
-        <img src="https://placehold.co/400x300/fce7f3/db2777?text=Kerajaan" alt="Tema Kerajaan">
+        <div class="theme-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=80&w=400&h=300" alt="Tema Fantasi">
+          <div class="theme-overlay"></div>
+        </div>
         <div class="theme-content">
-          <span class="badge badge-premium">Rp 35.000</span>
-          <h3>Putri/Pangeran Kerajaan Bintang</h3>
-          <a href="/register" class="btn btn-primary btn-block">Pilih Tema</a>
+          <h3>Fantasi</h3>
+          <p>Kisah magis untuk merangsang kreativitas dan imajinasi positif.</p>
+          <a href="/cerita?kategori=fantasi" class="btn btn-primary btn-block">Lihat Cerita</a>
+        </div>
+      </div>
+      <div class="theme-card card">
+        <div class="theme-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&q=80&w=400&h=300" alt="Tema Fabel">
+          <div class="theme-overlay"></div>
+        </div>
+        <div class="theme-content">
+          <h3>Fabel</h3>
+          <p>Belajar kebijaksanaan, kejujuran, dan empati bersama satwa.</p>
+          <a href="/cerita?kategori=fable" class="btn btn-primary btn-block">Lihat Cerita</a>
         </div>
       </div>
     </div>
@@ -73,34 +120,43 @@
 </section>
 
 <!-- Section 4: Testimoni -->
-<section class="section bg-light">
+<section class="section bg-light pattern-bg">
   <div class="container center-text">
-    <h2>Kata Mereka yang Sudah Coba</h2>
+    <h2 class="section-title">Kata Mereka yang Sudah Coba</h2>
     <div class="testimonials-grid">
-      <div class="testimonial-card card">
+      <div class="testimonial-card card glass-card">
         <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"Anakku sampai minta dibacain berkali-kali karena dia yang jadi tokohnya! 😍"</p>
-        <strong>— Ibu Rina, Jakarta</strong>
+        <p class="testimonial-text">"Sangat membantu saya mengajarkan adab sebelum tidur. Karena anak saya yang jadi tokohnya, dia langsung semangat meniru kebaikan di cerita itu!"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">🧕</div>
+          <strong>Bunda Rina, Jakarta</strong>
+        </div>
       </div>
-      <div class="testimonial-card card">
+      <div class="testimonial-card card glass-card">
         <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"Hadiah ulang tahun paling berkesan yang pernah saya kasih ke anak saya."</p>
-        <strong>— Bapak Dedi, Bandung</strong>
+        <p class="testimonial-text">"Kualitas ceritanya bagus banget. Banyak kosakata bahasa Inggris dasar yang terselip, anakku jadi belajar tanpa merasa digurui."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨</div>
+          <strong>Ayah Dedi, Bandung</strong>
+        </div>
       </div>
-      <div class="testimonial-card card">
+      <div class="testimonial-card card glass-card">
         <div class="stars">⭐⭐⭐⭐⭐</div>
-        <p>"Prosesnya cepat banget, nggak sampai 10 menit sudah jadi!"</p>
-        <strong>— Ibu Sarah, Surabaya</strong>
+        <p class="testimonial-text">"Pesannya sangat mendidik dan islami. Anak saya benar-benar terkesan melihat dirinya menjadi pahlawan yang suka menolong."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">🧕</div>
+          <strong>Bunda Sarah, Surabaya</strong>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- Section 5: CTA Bottom -->
-<section class="section cta-bottom">
-  <div class="container center-text">
+<section class="section cta-bottom premium-gradient">
+  <div class="container center-text cta-content">
     <h2>Siap bikin buku cerita pertama si kecil?</h2>
-    <p>1 tema cerita GRATIS untuk kamu coba. Tanpa kartu kredit.</p>
-    <a href="/register" class="btn btn-white btn-large mt-4">Mulai Gratis Sekarang</a>
+    <p>Ayo ciptakan kenangan tak terlupakan yang bisa dibaca berulang kali.</p>
+    <a href="/register" class="btn btn-white btn-large mt-4 glow-effect-dark">Mulai Petualangan Sekarang</a>
   </div>
 </section>
